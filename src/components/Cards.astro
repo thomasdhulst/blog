@@ -1,0 +1,22 @@
+---
+import { base } from '../data/base';
+import type { CollectionEntry } from 'astro:content';
+import { minutes } from '../data/sky';
+import Glyph from './Glyph.astro';
+
+const { posts } = Astro.props as { posts: CollectionEntry<'articles'>[] };
+---
+<ul class="rows" id="articles" tabindex="-1">
+  {posts.map(({ id, data, body }) => (
+    <li class="reveal" id={`a-${id}`} data-notions={data.notions.join(' ')}>
+      <article class="row">
+        <span class="mini" transition:name={`sky-${id}`}><Glyph notions={data.notions} /></span>
+        <div>
+          <h3><a href={`${base}/articles/${id}/`}>{data.title}</a></h3>
+          {data.essayer && <p class="try"><strong>À essayer</strong> {data.essayer}</p>}
+          <p class="time"><span>{data.tag}, {data.date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</span> <span>{minutes(body)} min de lecture</span></p>
+        </div>
+      </article>
+    </li>
+  ))}
+</ul>

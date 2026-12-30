@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.n{display:none}@media (prefers-color-scheme:dark){.j{display:none}.n{display:inline}}</style>
+  <g class="j" stroke="#0B3A52" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="7" fill="#FFE35A"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3"/></g>
+  <g class="n"><rect width="32" height="32" rx="8" fill="#17309E"/><path fill="#fff" d="M16 4l3.3 8.6 9 .5-7 5.9 2.6 9-7.9-5.1-7.9 5.1 2.6-9-7-5.9 9-.5z"/></g>
+</svg>

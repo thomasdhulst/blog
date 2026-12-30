@@ -1,0 +1,54 @@
+---
+import { base } from '../../data/base';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Sky from '../../components/Sky.astro';
+import { minutes } from '../../data/sky';
+import { slug } from '../../data/slug';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
+  // à lire ensuite : l'article qui partage le plus de notions, le plus récent à égalité
+  const shared = (a: string[], b: string[]) => a.filter((n) => b.includes(n)).length;
+  return posts.map((post) => {
+    const others = posts.filter((p) => p.id !== post.id);
+    others.sort((a, b) => shared(b.data.notions, post.data.notions) - shared(a.data.notions, post.data.notions));
+    return { params: { id: post.id }, props: { post, next: others[0] } };
+  });
+}
+const { post, next } = Astro.props;
+const { id, data } = post;
+const { Content, headings } = await render(post);
+const parts = headings.filter((h) => h.depth === 2 && h.text !== 'Sommaire');
+---
+<Base title={`${data.title} | Thomas D’Hulst`} description={data.description} canonical={data.canonical}>
+  <div class="horizon">
+    <div class="track" aria-hidden="true"><span></span></div>
+    {parts.length > 3 && (
+      <details class="jump">
+        <summary><span class="visually-hidden">Sommaire, section en cours : </span><b>Sommaire</b></summary>
+        <ul>{parts.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </details>
+    )}
+  </div>
+  <article class="wrap read">
+    <p class="prose head"><a href={`${base}/#a-${id}`} data-back>Retour aux articles</a></p>
+    <header class="prose head">
+      <h1>{data.title}</h1>
+      <p class="meta"><a href={`${base}/sujets/${slug(data.tag)}/`}>{data.tag}</a>, <time datetime={data.date.toISOString().slice(0, 10)}>{data.date.toLocaleDateString('fr-FR', { dateStyle: 'long' })}</time>, {minutes(post.body)} min</p>
+    </header>
+    <Sky only={data.notions} link line name={`sky-${id}`} />
+    <div class="prose sheet">
+      <Content />
+      {data.essayer && (
+        <aside class="try-box" id="essayer">
+          <h2>À essayer</h2>
+          <p>{data.essayer}</p>
+        </aside>
+      )}
+      {data.canonical && <p>Article publié à l’origine sur <a href={data.canonical}>{new URL(data.canonical).hostname}</a>.</p>}
+      {next && <p class="next">À lire ensuite&nbsp;: <a href={`${base}/articles/${next.id}/`}>{next.data.title}</a></p>}
+      <p class="links"><a href={`${base}/#a-${id}`} data-back>Retour aux articles</a> <a href={`${base}/a-propos/`}>Qui écrit ?</a></p>
+    </div>
+  </article>
+</Base>

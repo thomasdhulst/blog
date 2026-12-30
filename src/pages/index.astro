@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cards from '../components/Cards.astro';
+import Sky from '../components/Sky.astro';
+import Topics from '../components/Topics.astro';
+
+const posts = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="Flutter et IA : la carte du ciel | Thomas D’Hulst">
+  <div class="wrap column">
+    <a class="skip" href="#articles">Aller aux articles</a>
+    <div class="holder" data-holder><Sky /></div>
+    <p class="legend">Choisissez une notion pour filtrer. Un trait relie deux notions d’un même article.</p>
+    <h1 class="mood"><span class="day">Le soleil pour se mettre à jour</span><span class="night">La nuit porte conseil</span></h1>
+    <p class="lead">Retours d’expérience sur Flutter et les outils d’IA</p>
+    <h2 class="visually-hidden">Articles</h2>
+    <Topics />
+    <p class="found"><span role="status" data-status></span> <button type="button" data-reset hidden>Tout voir</button></p>
+    <Cards posts={posts} />
+  </div>
+</Base>

@@ -1,0 +1,39 @@
+---
+import { base } from '../data/base';
+import { STAR, sky } from '../data/sky';
+
+interface Props { only?: string[]; link?: boolean; line?: boolean; name?: string }
+// link : les notions mènent à l'accueil filtré (page article) au lieu de filtrer sur place.
+// line : sur un article, les notions se rangent en ligne, sans chevauchement.
+const { only, link = false, line = false, name } = Astro.props;
+const map = await sky(only);
+const { links } = map;
+const nodes = line ? map.nodes.map((n, i) => ({ ...n, x: ((i + 0.5) / map.nodes.length) * 100, y: i % 2 ? 45 : 30 })) : map.nodes;
+const at = (id: string) => nodes.find((n) => n.id === id)!;
+---
+<div class:list={['sky', { small: link, line }]} data-sky transition:name={name}>
+  <svg class="wires" aria-hidden="true">
+    {links.map(([a, b]) => <line data-a={a} data-b={b} x1={`${at(a).x}%`} y1={`${at(a).y}%`} x2={`${at(b).x}%`} y2={`${at(b).y}%`} />)}
+  </svg>
+  <ul aria-label="Notions">
+    {nodes.map(({ id, uses, x, y }, i) => {
+      const Tag = link ? 'a' : 'button';
+      const count = `${uses} article${uses > 1 ? 's' : ''}`;
+      return (
+        <li class="node" data-node={id} style={`--x:${x}%;--y:${y}%;--s:${1.6 + Math.min(uses, 4) * 0.55}rem;--i:${i}`}>
+          <Tag
+            aria-label={`${id}, ${count}, ${link ? 'voir' : 'filtrer'}`}
+            {...(link ? { href: `${base}/?notion=${encodeURIComponent(id)}` } : { type: 'button', 'aria-pressed': 'false', disabled: true })}
+          >
+            <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="24" />
+              <path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l10 10M73 73l10 10M17 83l10-10M73 27l10-10" />
+            </svg>
+            <svg class="star" viewBox="-6 -6 112 112" aria-hidden="true"><circle cx="50" cy="52" r="58" /><path d={STAR} /></svg>
+            <span>{id}</span>
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+</div>

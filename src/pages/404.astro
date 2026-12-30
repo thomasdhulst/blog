@@ -1,0 +1,16 @@
+---
+import { base } from '../data/base';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+---
+<Base title="Page introuvable | Thomas D’Hulst">
+  <div class="wrap prose">
+    <h1>Cette étoile n’est pas sur la carte</h1>
+    <p>L’adresse est erronée ou la page a été déplacée.</p>
+    <h2>Les derniers articles</h2>
+    <ul>{posts.map(({ id, data }) => <li><a href={`${base}/articles/${id}/`}>{data.title}</a></li>)}</ul>
+    <p><a href={`${base}/`}>Voir tous les articles</a></p>
+  </div>
+</Base>

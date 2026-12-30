@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { STAR } from '../data/sky';
+
+const blog = 'https://blog.ippon.fr';
+const reports = [
+  ['Devoxx 2026', 'mai 2026', '/2026/05/11/devoxx-2026/'],
+  ['Android Makers 2026 - Conférences marquantes', 'avril 2026', '/2026/04/16/android-makers-2026/'],
+  ['Android Makers by Droidcon 2025 - Partie 2 : Jamais trois sans quatre ?', 'avril 2025', '/2025/04/25/android-makers-by-droidcon-2025-partie-2-jamais-trois-sans-quatre-2/'],
+  ['Android Makers by Droidcon 2025 - Partie 1 : Jamais trois sans quatre ?', 'avril 2025', '/2025/04/22/android-makers-by-droidcon-2025-partie-1-jamais-trois-sans-quatre/'],
+  ['Flutter Connection 2025 : Jamais deux sans trois', 'avril 2025', '/2025/04/18/flutter-connection-2025/'],
+  ['Mobilis in Mobile 2024 : On n’a pas les mêmes technos, mais on a la même passion', 'juillet 2024', '/2024/07/15/mobilis-in-mobile-2024-on-a-pas-les-memes-technos-mais-on-a-la-meme-passion/'],
+  ['Flutter Connection 2024 : Une deuxième édition captivante !', 'mai 2024', '/2024/05/02/flutter-connection-2024/'],
+];
+---
+<Base title="À propos | Thomas D’Hulst">
+  <div class="wrap about">
+    <div class="card">
+      <svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="24" /><path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l10 10M73 73l10 10M17 83l10-10M73 27l10-10" /></svg>
+      <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d={STAR} /></svg>
+      <h1>Thomas D’Hulst</h1>
+      <p>Senior Flutter Engineer<br />Ippon Technologies, Lille</p>
+      <p class="more">Français, anglais courant<br />Claude Certified Architect, Foundations (2026)</p>
+      <ul aria-label="Me retrouver">
+        <li><a href="https://www.linkedin.com/in/thomas-d-hulst/">LinkedIn</a></li>
+        <li><a href="https://github.com/thomasdhulst">GitHub</a></li>
+        <li><a href={`${blog}/author/thomas-dhulst/`}>Blog Ippon</a></li>
+      </ul>
+    </div>
+    <div class="story sheet">
+      <p class="intro">Je construis des applications Flutter et j’aide les équipes à bien travailler avec l’IA.</p>
+      <p>J’écris ici ce que j’apprends, avec la conviction qu’une idée partagée rend le jour suivant un peu meilleur.</p>
+
+      <h2>Parcours</h2>
+      <h3>Ippon Technologies</h3>
+      <p class="when">Depuis février 2024</p>
+      <p>Tech lead mobile et, depuis novembre 2025, Senior Flutter Engineer en mission sur une application mobile de la grande distribution&nbsp;: architecture, tests, design system et développement assisté par l’IA.</p>
+      <h3>MOFFI</h3>
+      <p class="when">De septembre 2021 à septembre 2023</p>
+      <p>Développeur mobile full stack&nbsp;: Flutter, Java, Spring Boot et PostgreSQL.</p>
+      <h3>Université de Lille</h3>
+      <p class="when">De 2017 à 2022</p>
+      <p>Master en informatique.</p>
+
+      <h2>Communauté</h2>
+      <p>J’organise le meetup Flutter Lille (600 membres) et une communauté « dev with AI » à Lille (3 000 membres). Je donne aussi des talks sur les evals d’IA et le mode hors ligne.</p>
+
+      <h2>Comptes rendus co-signés</h2>
+      <p>Écrits à plusieurs, ils se lisent sur le blog Ippon.</p>
+      <ul class="reports">
+        {reports.map(([title, date, path]) => <li><a href={blog + path}>{title}</a> <span class="when">{date}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</Base>

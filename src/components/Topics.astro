@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import { slug } from '../data/slug';
+import { base } from '../data/base';
+
+const tags = [...new Set((await getCollection('articles')).map((p) => p.data.tag))].sort((a, b) => a.localeCompare(b, 'fr'));
+const path = decodeURI(Astro.url.pathname).slice(base.length) || '/';
+const links = [['/', 'Tous'], ...tags.map((t) => [`/sujets/${slug(t)}/`, t])];
+---
+<nav class="topics" aria-label="Sujets">
+  <span aria-hidden="true">Sujets&nbsp;:</span>
+  {links.map(([href, label]) => <a href={base + href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+</nav>

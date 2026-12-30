@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Sky from '../../components/Sky.astro';
+import Cards from '../../components/Cards.astro';
+import Topics from '../../components/Topics.astro';
+import { slug } from '../../data/slug';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
+  return [...new Set(posts.map((p) => p.data.tag))].map((tag) => ({
+    params: { tag: slug(tag) },
+    props: { tag, posts: posts.filter((p) => p.data.tag === tag) },
+  }));
+}
+const { tag, posts } = Astro.props;
+const notions = [...new Set(posts.flatMap((p) => p.data.notions))];
+---
+<Base title={`Articles ${tag} | Thomas D’Hulst`}>
+  <div class="wrap column">
+    <h1>Articles&nbsp;: {tag}</h1>
+    <Topics />
+    <Sky only={notions} link />
+    <h2 class="visually-hidden">Liste</h2>
+    <Cards posts={posts} />
+  </div>
+</Base>

@@ -1,0 +1,92 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/gantari';
+import '../styles/global.css';
+import { STAR } from '../data/sky';
+import { base } from '../data/base';
+
+interface Props { title: string; description?: string; canonical?: string }
+const { title, description = 'Retours d’expérience sur Flutter et les outils d’IA.', canonical } = Astro.props;
+const path = Astro.url.pathname.slice(base.length) || '/';
+const section = /^\/(articles|sujets)\//.test(path) ? '/' : path;
+const nav = [['/', 'Articles'], ['/a-propos/', 'À propos']];
+// Fond : des soleils le jour, des étoiles la nuit, sur les bords pour ne pas gêner la lecture.
+const orbs = [[3, 10, 9, 0.5], [90, 6, 5, 0.9], [92, 44, 8, 0.3], [-2, 52, 6, 0.7], [86, 82, 10, 0.6], [6, 90, 4, 1], [14, 30, 2.5, 1.2]];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL(`${base}/og.png`, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="alternate" type="application/rss+xml" title="Flux RSS" href={`${base}/rss.xml`} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <ClientRouter />
+    <script is:inline define:vars={{ home: `${base}/` }}>
+      // Préférences appliquées avant le premier rendu, puis à chaque changement de page.
+      (() => {
+        const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)');
+        const apply = (doc) => {
+          const h = doc.documentElement;
+          h.classList.add('js');
+          h.dataset.theme = get('theme') ?? (dark.matches ? 'nuit' : 'jour');
+          h.dataset.motion = calm.matches ? 'off' : 'on';
+        };
+        apply(document);
+        // L'ouverture ne se joue qu'une fois par visite.
+        try {
+          if (location.pathname === home && document.documentElement.dataset.motion === 'on' && !sessionStorage.getItem('intro')) {
+            document.documentElement.classList.add('intro');
+            sessionStorage.setItem('intro', '1');
+          }
+        } catch {}
+        dark.addEventListener('change', () => apply(document));
+        calm.addEventListener('change', () => apply(document));
+        document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <div class="backdrop" aria-hidden="true">
+      {orbs.map(([x, y, s, depth]) => (
+        <span style={`left:${x}%;top:${y}%;width:${s}rem;--depth:${depth}`}>
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" /></svg>
+          <svg viewBox="0 0 100 100"><path d={STAR} /></svg>
+        </span>
+      ))}
+    </div>
+    <header class="bar wrap">
+      <a class="brand" href={`${base}/`}>Thomas D’Hulst</a>
+      <nav aria-label="Principale">
+        {nav.map(([href, label]) => <a href={base + href} aria-current={path === href ? 'page' : section === href ? 'true' : undefined}>{label}</a>)}
+      </nav>
+      <button type="button" id="theme" class="switch" role="switch" aria-checked="false" aria-label="Mode nuit">
+        <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+        <span class="knob" aria-hidden="true">
+          <svg class="day" viewBox="0 0 100 100"><circle cx="50" cy="50" r="24" /><path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l10 10M73 73l10 10M17 83l10-10M73 27l10-10" /></svg>
+          <svg class="night" viewBox="0 0 100 100"><path d={STAR} /></svg>
+        </span>
+      </button>
+    </header>
+    <main id="contenu" tabindex="-1"><slot /></main>
+    <footer class="wrap links">
+      <a href="https://www.linkedin.com/in/thomas-d-hulst/">LinkedIn</a>
+      <a href="https://github.com/thomasdhulst">GitHub</a>
+      <a href="https://blog.ippon.fr/author/thomas-dhulst/">Mes articles sur le blog Ippon</a>
+      <a href={`${base}/rss.xml`}>Flux RSS</a>
+      <a href={`${base}/mentions-legales/`}>Mentions légales</a>
+    </footer>
+    <script>import '../scripts/anim.ts'; import '../scripts/sky.ts';</script>
+  </body>
+</html>

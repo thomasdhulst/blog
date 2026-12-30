@@ -1,0 +1,27 @@
+---
+// La constellation de l'article en miniature, aux mêmes places que sur la carte.
+import { STAR, sky } from '../data/sky';
+
+const { notions } = Astro.props as { notions: string[] };
+const { nodes, links } = await sky(notions);
+const at = (id: string) => nodes.find((n) => n.id === id)!;
+const xs = nodes.map((n) => n.x);
+const ys = nodes.map((n) => n.y);
+const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 20) * 1.6;
+const d = size * 0.25;
+const box = nodes.length
+  ? `${(Math.min(...xs) + Math.max(...xs) - size) / 2} ${(Math.min(...ys) + Math.max(...ys) - size) / 2} ${size} ${size}`
+  : '0 0 100 100';
+---
+<svg class="glyph" viewBox={box} style={`--u:${size / 100}`} aria-hidden="true">
+  {links.map(([a, b]) => <line x1={at(a).x} y1={at(a).y} x2={at(b).x} y2={at(b).y} />)}
+  {nodes.map(({ x, y }) => (
+    <g transform={`translate(${x - d / 2} ${y - d / 2}) scale(${d / 100})`}>
+      <g class="sun">
+        <circle cx="50" cy="50" r="24" />
+        <path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l10 10M73 73l10 10M17 83l10-10M73 27l10-10" />
+      </g>
+      <g class="star"><path d={STAR} /></g>
+    </g>
+  ))}
+</svg>
